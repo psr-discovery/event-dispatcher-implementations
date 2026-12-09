@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace PsrDiscovery\Implementations\Psr14;
 
+use Override;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use PsrDiscovery\Collections\CandidatesCollection;
 use PsrDiscovery\Contracts\Implementations\Psr14\EventDispatchersContract;
@@ -19,6 +20,7 @@ final class EventDispatchers extends Implementation implements EventDispatchersC
 
     private static ?EventDispatcherInterface $using = null;
 
+    #[Override]
     public static function add(CandidateEntity $candidate): void
     {
         parent::add($candidate);
@@ -28,6 +30,7 @@ final class EventDispatchers extends Implementation implements EventDispatchersC
     /**
      * @psalm-suppress MixedInferredReturnType,MixedReturnStatement
      */
+    #[Override]
     public static function allCandidates(): CandidatesCollection
     {
         if (self::$extendedCandidates instanceof CandidatesCollection) {
@@ -44,6 +47,7 @@ final class EventDispatchers extends Implementation implements EventDispatchersC
     /**
      * @psalm-suppress MixedInferredReturnType,MixedReturnStatement
      */
+    #[Override]
     public static function candidates(): CandidatesCollection
     {
         if (self::$candidates instanceof CandidatesCollection) {
@@ -76,6 +80,7 @@ final class EventDispatchers extends Implementation implements EventDispatchersC
     /**
      * @psalm-suppress MoreSpecificReturnType,LessSpecificReturnStatement
      */
+    #[Override]
     public static function discover(): ?EventDispatcherInterface
     {
         if (self::$using instanceof EventDispatcherInterface) {
@@ -85,17 +90,20 @@ final class EventDispatchers extends Implementation implements EventDispatchersC
         return Discover::eventDispatcher();
     }
 
+    #[Override]
     public static function discoveries(): array
     {
         return Discover::eventDispatchers();
     }
 
+    #[Override]
     public static function prefer(string $package): void
     {
         parent::prefer($package);
         self::refreshExtendedCandidates();
     }
 
+    #[Override]
     public static function set(CandidatesCollection $candidates): void
     {
         self::$candidates ??= CandidatesCollection::create();
@@ -106,6 +114,7 @@ final class EventDispatchers extends Implementation implements EventDispatchersC
     /**
      * @psalm-suppress MoreSpecificReturnType,LessSpecificReturnStatement
      */
+    #[Override]
     public static function singleton(): ?EventDispatcherInterface
     {
         if (self::$using instanceof EventDispatcherInterface) {
@@ -115,11 +124,13 @@ final class EventDispatchers extends Implementation implements EventDispatchersC
         return Discover::eventDispatcher(singleton: true);
     }
 
+    #[Override]
     public static function use(?EventDispatcherInterface $instance): void
     {
         self::$using = $instance;
     }
 
+    #[Override]
     public static function using(): ?EventDispatcherInterface
     {
         return self::$using;
