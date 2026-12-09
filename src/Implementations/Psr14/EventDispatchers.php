@@ -17,15 +17,12 @@ final class EventDispatchers extends Implementation implements EventDispatchersC
 
     private static ?CandidatesCollection     $extendedCandidates = null;
 
-    private static ?EventDispatcherInterface $singleton = null;
-
     private static ?EventDispatcherInterface $using = null;
 
     public static function add(CandidateEntity $candidate): void
     {
         parent::add($candidate);
         self::refreshExtendedCandidates();
-        self::use(null);
     }
 
     /**
@@ -109,7 +106,6 @@ final class EventDispatchers extends Implementation implements EventDispatchersC
     {
         parent::prefer($package);
         self::refreshExtendedCandidates();
-        self::use(null);
     }
 
     public static function set(CandidatesCollection $candidates): void
@@ -117,21 +113,22 @@ final class EventDispatchers extends Implementation implements EventDispatchersC
         self::$candidates ??= CandidatesCollection::create();
         parent::set($candidates);
         self::refreshExtendedCandidates();
-        self::use(null);
     }
 
+    /**
+     * @psalm-suppress MoreSpecificReturnType,LessSpecificReturnStatement
+     */
     public static function singleton(): ?EventDispatcherInterface
     {
         if (self::$using instanceof EventDispatcherInterface) {
             return self::$using;
         }
 
-        return self::$singleton ??= self::discover();
+        return Discover::eventDispatcher(singleton: true);
     }
 
     public static function use(?EventDispatcherInterface $instance): void
     {
-        self::$singleton = $instance;
         self::$using = $instance;
     }
 

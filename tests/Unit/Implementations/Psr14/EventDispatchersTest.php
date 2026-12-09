@@ -12,14 +12,14 @@ beforeEach(function (): void {
     foreach ([EventDispatchers::class] as $registry) {
         $reflection = new ReflectionClass($registry);
 
-        foreach (['candidates', 'extendedCandidates', 'singleton', 'using'] as $property) {
+        foreach (['candidates', 'extendedCandidates', 'using'] as $property) {
             $reflection->getProperty($property)->setValue(null, null);
         }
     }
 
     $discover = new ReflectionClass(Discover::class);
 
-    foreach (['candidates', 'discovered', 'extendedCandidates', 'singletons'] as $property) {
+    foreach (['candidates', 'discovered', 'extendedCandidates', 'singletons', 'snapshots'] as $property) {
         $discover->getProperty($property)->setValue(null, []);
     }
 });
@@ -72,4 +72,23 @@ it('reorders the list allCandidates() already returned when prefer() is called',
     EventDispatchers::prefer('league/event');
 
     expect(array_key_first($all->all()))->toBe('league/event');
+});
+
+it('shares its singleton with Discover', function (): void {
+    EventDispatchers::set(CandidatesCollection::create([
+        CandidateEntity::create('pestphp/pest', '*', static fn (): object => mock(EventDispatcherInterface::class)),
+    ]));
+
+    expect(EventDispatchers::singleton())->toBe(Discover::eventDispatcher(singleton: true));
+});
+
+it('keeps the instance passed to use() when its candidates change', function (): void {
+    $instance = mock(EventDispatcherInterface::class);
+    EventDispatchers::use($instance);
+
+    EventDispatchers::add(CandidateEntity::create('vendor/custom', '^1.0', static fn (): object => new stdClass()));
+    EventDispatchers::prefer('vendor/custom');
+    EventDispatchers::set(CandidatesCollection::create());
+
+    expect(EventDispatchers::using())->toBe($instance);
 });
