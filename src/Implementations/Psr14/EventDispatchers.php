@@ -130,4 +130,9 @@ final class EventDispatchers extends Implementation implements EventDispatchersC
         self::$singleton = $instance;
         self::$using = $instance;
     }
+
+    public static function using(): ?EventDispatcherInterface
+    {
+        return self::$using;
+    }
 }

@@ -30,3 +30,17 @@ it('keeps the default candidates when prefer() is the first call', function (): 
     expect($packages[0] ?? null)->toBe('league/event');
     expect($packages)->toContain('symfony/event-dispatcher');
 });
+
+it('reports the instance passed to use() through using()', function (): void {
+    $instance = mock(EventDispatcherInterface::class);
+    EventDispatchers::use($instance);
+
+    expect(EventDispatchers::using())->toBe($instance);
+});
+
+it('makes Discover::eventDispatcher() return the instance passed to use()', function (): void {
+    $instance = mock(EventDispatcherInterface::class);
+    EventDispatchers::use($instance);
+
+    expect(Discover::eventDispatcher())->toBe($instance);
+});

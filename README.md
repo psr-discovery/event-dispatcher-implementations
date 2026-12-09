@@ -120,21 +120,23 @@ Note that assigning a preferred implementation will give it priority over the de
 
 ## Using a Specific Implementation
 
-If you wish to force a specific implementation and ignore the rest of the discovery candidates, you can `use()` its package name:
+If you wish to skip discovery and supply the implementation yourself, pass an instance to `use()`:
 
 ```php
 use PsrDiscovery\Discover;
 use PsrDiscovery\Implementations\Psr14\EventDispatchers;
 
-// Only discover a specific implementation of PSR-14.
-EventDispatchers::use('league/event');
+// Use this instance instead of discovering one.
+EventDispatchers::use(new \League\Event\EventDispatcher());
 
-// Return an instance of League\Event\Dispatcher,
-// or null if it is not available.
+// Returns the instance passed to use().
 $dispatcher = Discover::eventDispatcher();
+
+// Pass null to return to normal discovery.
+EventDispatchers::use(null);
 ```
 
-This will cause the `eventDispatcher()` method to return the preferred implementation if it is available, otherwise, it will return `null`.
+The `eventDispatcher()` method returns that same instance on every call, with or without `singleton: true`, until you pass `null` to `use()`. `EventDispatchers::using()` returns the instance currently in use, or `null`.
 
 ---
 
