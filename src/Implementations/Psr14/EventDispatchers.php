@@ -60,7 +60,7 @@ final class EventDispatchers extends Implementation implements EventDispatchersC
 
         self::$candidates->add(CandidateEntity::create(
             package: 'symfony/event-dispatcher',
-            version: '^4.3 | ^5.0 | ^6.0 | ^7.0',
+            version: '^4.3 | ^5.0 | ^6.0 | ^7.0 | ^8.0',
             builder: static fn (string $class = '\Symfony\Component\EventDispatcher\EventDispatcher'): object => new $class(),
         ));
 
@@ -143,7 +143,7 @@ final class EventDispatchers extends Implementation implements EventDispatchersC
 
         $extendedCandidates->add(CandidateEntity::create(
             package: 'carlosas/simple-event-dispatcher',
-            version: '^0.1.0',
+            version: '^0.1.0 | ^0.2',
             builder: static fn () => null,
         ));
     }

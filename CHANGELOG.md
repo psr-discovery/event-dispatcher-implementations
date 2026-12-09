@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ### Added
 
 -   `EventDispatchers::using()` returns the instance set with `use()`, and `Discover::eventDispatcher()` now returns that instance instead of ignoring it.
+-   Support for `symfony/event-dispatcher` 8 and `carlosas/simple-event-dispatcher` 0.2.
 
 ### Changed
 
