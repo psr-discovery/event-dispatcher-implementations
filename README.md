@@ -26,9 +26,12 @@ Successful discovery requires the presence of a compatible implementation in the
 
 The following `psr/event-dispatcher-implementation` implementations are discovered and instantiated automatically:
 
--   [carlosas/simple-event-dispatcher](https://github.com/carlosas/simple-event-dispatcher) ^0.1.0
 -   [league/event](https://github.com/thephpleague/event) ^3.0
 -   [symfony/event-dispatcher](https://github.com/symfony/event-dispatcher) ^4.3 | ^5.0 | ^6.0 | ^7.0
+
+The following implementations can be discovered, but require manual instantiation due to their configuration requirements:
+
+-   [carlosas/simple-event-dispatcher](https://github.com/carlosas/simple-event-dispatcher) ^0.1.0
 -   [yiisoft/event-dispatcher](https://github.com/yiisoft/event-dispatcher) ^1.0
 
 The following mock implementations are also available:

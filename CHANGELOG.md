@@ -21,6 +21,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 -   `EventDispatchers::prefer()` no longer discards the default candidates when it is the first call made to the registry.
 -   The README's "Using a Specific Implementation" example passed a package name to `use()`, which accepts an instance.
 -   `EventDispatchers::allCandidates()` and `Discover::eventDispatchers()` now reflect `add()`, `prefer()` and `set()` calls made after the list was first read.
+-   `yiisoft/event-dispatcher` and `carlosas/simple-event-dispatcher` need a listener provider to be constructed, so they were always skipped. They moved to the candidates that need configuration: `EventDispatchers::allCandidates()` and `Discover::eventDispatchers()` still list them, and `Discover::eventDispatcher()` no longer tries to build them.
 
 ## [1.2.0] - 2024-12-05
 

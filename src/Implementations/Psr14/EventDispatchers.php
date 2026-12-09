@@ -70,18 +70,6 @@ final class EventDispatchers extends Implementation implements EventDispatchersC
             builder: static fn (string $class = '\League\Event\EventDispatcher'): object => new $class(),
         ));
 
-        self::$candidates->add(CandidateEntity::create(
-            package: 'yiisoft/event-dispatcher',
-            version: '^1.0',
-            builder: static fn (string $class = '\Yiisoft\EventDispatcher\Dispatcher\Dispatcher'): object => new $class(),
-        ));
-
-        self::$candidates->add(CandidateEntity::create(
-            package: 'carlosas/simple-event-dispatcher',
-            version: '^0.1.0',
-            builder: static fn (string $class = '\PHPAT\EventDispatcher\EventDispatcher'): object => new $class(),
-        ));
-
         return self::$candidates;
     }
 
@@ -146,5 +134,17 @@ final class EventDispatchers extends Implementation implements EventDispatchersC
         }
 
         $extendedCandidates->set(self::candidates());
+
+        $extendedCandidates->add(CandidateEntity::create(
+            package: 'yiisoft/event-dispatcher',
+            version: '^1.0',
+            builder: static fn () => null,
+        ));
+
+        $extendedCandidates->add(CandidateEntity::create(
+            package: 'carlosas/simple-event-dispatcher',
+            version: '^0.1.0',
+            builder: static fn () => null,
+        ));
     }
 }
