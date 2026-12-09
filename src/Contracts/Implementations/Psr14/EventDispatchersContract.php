@@ -65,8 +65,6 @@ interface EventDispatchersContract extends ImplementationContract
 
     /**
      * Use a specific implementation instance.
-     *
-     * @param ?EventDispatcherInterface $instance
      */
     public static function use(?EventDispatcherInterface $instance): void;
 
