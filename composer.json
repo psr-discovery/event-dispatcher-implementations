@@ -6,7 +6,7 @@
     "keywords": [
         "psr",
         "discovery",
-        "psr-18"
+        "psr-14"
     ],
     "authors": [
         {
@@ -15,7 +15,7 @@
             "homepage": "https://evansims.com/"
         }
     ],
-    "homepage": "https://github.com/psr-discovery/http-client-implementations",
+    "homepage": "https://github.com/psr-discovery/event-dispatcher-implementations",
     "require": {
         "php": "^8.2",
         "psr/event-dispatcher": "^1.0",
