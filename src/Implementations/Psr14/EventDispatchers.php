@@ -105,7 +105,6 @@ final class EventDispatchers extends Implementation implements EventDispatchersC
 
     public static function prefer(string $package): void
     {
-        self::$candidates ??= CandidatesCollection::create();
         parent::prefer($package);
         self::use(null);
     }
