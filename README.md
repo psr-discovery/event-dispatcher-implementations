@@ -54,8 +54,8 @@ use PsrDiscovery\Discover;
 // Return an instance of the first discovered PSR-14 Event Dispatcher implementation.
 $eventDispatcher = Discover::eventDispatcher();
 
-// Send a request using the discovered Event Dispatcher.
-eventDispatcher->dispatch(...);
+// Dispatch an event using the discovered Event Dispatcher.
+$eventDispatcher->dispatch(...);
 ```
 
 ## Handling Failures
