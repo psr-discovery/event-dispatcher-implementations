@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Composer\Semver\Constraint\ConstraintInterface;
+use Composer\Semver\VersionParser;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use PsrDiscovery\Collections\CandidatesCollection;
 use PsrDiscovery\Discover;
@@ -91,4 +93,123 @@ it('keeps the instance passed to use() when its candidates change', function ():
     EventDispatchers::set(CandidatesCollection::create());
 
     expect(EventDispatchers::using())->toBe($instance);
+});
+
+dataset('installed implementations', [
+    'symfony/event-dispatcher',
+    'league/event',
+]);
+
+it('lists its candidates in priority order', function (): void {
+    expect(array_keys(EventDispatchers::candidates()->all()))->toBe([
+        'psr-mock/event-dispatcher-implementation',
+        'symfony/event-dispatcher',
+        'league/event',
+    ]);
+});
+
+it('appends the candidates that need configuration in allCandidates()', function (): void {
+    expect(array_keys(EventDispatchers::allCandidates()->all()))->toBe([
+        ...array_keys(EventDispatchers::candidates()->all()),
+        'yiisoft/event-dispatcher',
+        'carlosas/simple-event-dispatcher',
+    ]);
+});
+
+it('gives every candidate a version constraint Composer can parse', function (): void {
+    $parser = new VersionParser();
+
+    foreach (EventDispatchers::allCandidates()->all() as $candidate) {
+        expect($parser->parseConstraints($candidate->getVersion()))->toBeInstanceOf(ConstraintInterface::class);
+    }
+});
+
+it('discovers and builds each implementation installed for development', function (string $package): void {
+    $candidate = EventDispatchers::candidates()->get($package);
+
+    expect($candidate)->toBeInstanceOf(CandidateEntity::class);
+
+    $built = $candidate->build();
+    EventDispatchers::prefer($package);
+
+    expect($built)->toBeInstanceOf(EventDispatcherInterface::class)
+        ->and(Discover::eventDispatcher())->toBeInstanceOf($built::class);
+})->with('installed implementations');
+
+it('returns the same candidates collection on every call', function (): void {
+    expect(EventDispatchers::candidates())->toBe(EventDispatchers::candidates())
+        ->and(EventDispatchers::allCandidates())->toBe(EventDispatchers::allCandidates());
+});
+
+it('discovers a candidate passed to add() once it is preferred', function (): void {
+    $instance = mock(EventDispatcherInterface::class);
+    EventDispatchers::add(CandidateEntity::create('pestphp/pest', '*', static fn (): object => $instance));
+    EventDispatchers::prefer('pestphp/pest');
+
+    expect(EventDispatchers::discover())->toBe($instance);
+});
+
+it('discovers only from the candidates passed to set()', function (): void {
+    $instance = mock(EventDispatcherInterface::class);
+    EventDispatchers::set(CandidatesCollection::create([
+        CandidateEntity::create('pestphp/pest', '*', static fn (): object => $instance),
+    ]));
+
+    expect(EventDispatchers::discover())->toBe($instance);
+});
+
+it('discovers nothing when no candidate is installed', function (): void {
+    EventDispatchers::set(CandidatesCollection::create([
+        CandidateEntity::create('vendor/missing', '^1.0', static fn (): object => new stdClass()),
+    ]));
+
+    expect(EventDispatchers::discover())->toBeNull()
+        ->and(EventDispatchers::singleton())->toBeNull();
+});
+
+it('builds a new instance on every discover() call', function (): void {
+    EventDispatchers::set(CandidatesCollection::create([
+        CandidateEntity::create('pestphp/pest', '*', static fn (): object => mock(EventDispatcherInterface::class)),
+    ]));
+
+    expect(EventDispatchers::discover())->toBeInstanceOf(EventDispatcherInterface::class)->not->toBe(EventDispatchers::discover());
+});
+
+it('returns one instance from singleton()', function (): void {
+    EventDispatchers::set(CandidatesCollection::create([
+        CandidateEntity::create('pestphp/pest', '*', static fn (): object => mock(EventDispatcherInterface::class)),
+    ]));
+
+    expect(EventDispatchers::singleton())->toBeInstanceOf(EventDispatcherInterface::class)->toBe(EventDispatchers::singleton());
+});
+
+it('returns the instance passed to use() from discover() and singleton()', function (): void {
+    $instance = mock(EventDispatcherInterface::class);
+    EventDispatchers::use($instance);
+
+    expect(EventDispatchers::discover())->toBe($instance)
+        ->and(EventDispatchers::singleton())->toBe($instance);
+});
+
+it('returns to discovery when use() is given null', function (): void {
+    $discovered = mock(EventDispatcherInterface::class);
+    EventDispatchers::set(CandidatesCollection::create([
+        CandidateEntity::create('pestphp/pest', '*', static fn (): object => $discovered),
+    ]));
+    EventDispatchers::use(mock(EventDispatcherInterface::class));
+    EventDispatchers::use(null);
+
+    expect(EventDispatchers::using())->toBeNull()
+        ->and(EventDispatchers::discover())->toBe($discovered);
+});
+
+it('lists the installed candidates through discoveries()', function (): void {
+    EventDispatchers::set(CandidatesCollection::create([
+        CandidateEntity::create('pestphp/pest', '*', static fn (): object => new stdClass()),
+        CandidateEntity::create('vendor/missing', '^1.0', static fn (): object => new stdClass()),
+    ]));
+
+    $packages = array_map(static fn (CandidateEntity $candidate): string => $candidate->getPackage(), EventDispatchers::discoveries());
+
+    expect($packages)->toContain('pestphp/pest')->not->toContain('vendor/missing');
 });
