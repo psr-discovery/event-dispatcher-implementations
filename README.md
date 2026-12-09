@@ -1,4 +1,4 @@
-**Lightweight library that discovers available [PSR-14 Event Dispatcher](https://www.php-fig.org/psr/psr-14/) implementations by searching for a list of well-known classes that implement the relevant interface, and returns an instance of the first one that is found.**
+**Lightweight library that discovers available [PSR-14 Event Dispatcher](https://www.php-fig.org/psr/psr-14/) implementations by searching for a list of well-known packages that implement the relevant interface, and returns an instance of the first one that is found.**
 
 This package is part of the [PSR Discovery](https://github.com/psr-discovery) utility suite, which also supports [PSR-18 HTTP Clients](https://github.com/psr-discovery/http-client-implementations), [PSR-17 HTTP Factories](https://github.com/psr-discovery/http-factory-implementations), [PSR-11 Containers](https://github.com/psr-discovery/container-implementations), [PSR-6 Caches](https://github.com/psr-discovery/cache-implementations) and [PSR-3 Logs](https://github.com/psr-discovery/log-implementations).
 
@@ -9,7 +9,6 @@ This is largely intended for inclusion in libraries like SDKs that wish to suppo
 -   [Installation](#installation)
 -   [Usage](#usage)
 -   [Handling Failures](#handling-failures)
--   [Exceptions](#exceptions)
 -   [Singletons](#singletons)
 -   [Mocking Priority](#mocking-priority)
 -   [Preferring an Implementation](#preferring-an-implementation)
@@ -56,6 +55,18 @@ $eventDispatcher = Discover::eventDispatcher();
 
 // Dispatch an event using the discovered Event Dispatcher.
 $eventDispatcher->dispatch(...);
+```
+
+You can also use `Discover::eventDispatchers()` to retrieve an array with all discovered implementations. This is useful if you want to support implementations that can't be instantiated without configuration.
+
+```php
+use PsrDiscovery\Discover;
+
+$eventDispatchers = Discover::eventDispatchers();
+
+foreach ($eventDispatchers as $eventDispatcher) {
+    echo sprintf('Discovered %s (supports %s)', $eventDispatcher->getPackage(), $eventDispatcher->getVersion());
+}
 ```
 
 ## Handling Failures
@@ -108,10 +119,10 @@ If you wish to prefer a specific implementation over others, you can `prefer()` 
 use PsrDiscovery\Discover;
 use PsrDiscovery\Implementations\Psr14\EventDispatchers;
 
-// Prefer the a specific implementation of PSR-14 over others.
+// Prefer a specific implementation of PSR-14 over others.
 EventDispatchers::prefer('league/event');
 
-// Return an instance of League\Event\Dispatcher,
+// Return an instance of League\Event\EventDispatcher,
 // or the next available from the list of candidates,
 // Returns null if none are discovered.
 $dispatcher = Discover::eventDispatcher();
