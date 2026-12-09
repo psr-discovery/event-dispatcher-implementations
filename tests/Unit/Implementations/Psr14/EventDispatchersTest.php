@@ -3,7 +3,9 @@
 declare(strict_types=1);
 
 use Psr\EventDispatcher\EventDispatcherInterface;
+use PsrDiscovery\Collections\CandidatesCollection;
 use PsrDiscovery\Discover;
+use PsrDiscovery\Entities\CandidateEntity;
 use PsrDiscovery\Implementations\Psr14\EventDispatchers;
 
 beforeEach(function (): void {
@@ -43,4 +45,31 @@ it('makes Discover::eventDispatcher() return the instance passed to use()', func
     EventDispatchers::use($instance);
 
     expect(Discover::eventDispatcher())->toBe($instance);
+});
+
+it('adds to the list allCandidates() already returned', function (): void {
+    $all = EventDispatchers::allCandidates();
+
+    EventDispatchers::add(CandidateEntity::create('vendor/custom', '^1.0', static fn (): object => new stdClass()));
+
+    expect($all->has('vendor/custom'))->toBeTrue();
+});
+
+it('replaces the list allCandidates() already returned when set() is called', function (): void {
+    $all = EventDispatchers::allCandidates();
+
+    EventDispatchers::set(CandidatesCollection::create([
+        'vendor/custom' => CandidateEntity::create('vendor/custom', '^1.0', static fn (): object => new stdClass()),
+    ]));
+
+    expect($all->has('vendor/custom'))->toBeTrue();
+    expect($all->has('symfony/event-dispatcher'))->toBeFalse();
+});
+
+it('reorders the list allCandidates() already returned when prefer() is called', function (): void {
+    $all = EventDispatchers::allCandidates();
+
+    EventDispatchers::prefer('league/event');
+
+    expect(array_key_first($all->all()))->toBe('league/event');
 });
