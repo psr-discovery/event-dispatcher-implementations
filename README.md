@@ -33,10 +33,6 @@ The following implementations can be discovered, but require manual instantiatio
 -   [carlosas/simple-event-dispatcher](https://github.com/carlosas/simple-event-dispatcher) ^0.1.0 | ^0.2
 -   [yiisoft/event-dispatcher](https://github.com/yiisoft/event-dispatcher) ^1.0
 
-The following mock implementations are also available:
-
--   [psr-mock/event-dispatcher-implementation](https://github.com/psr-mock/event-dispatcher-implementation) ^1.0
-
 If [a particular implementation](https://packagist.org/providers/psr/event-dispatcher-implementation) is missing that you'd like to see, please open a pull request adding support.
 
 ## Installation
@@ -110,6 +106,8 @@ $eventDispatcher2 = Discover::eventDispatcher(singleton: true);
 This library will give priority to searching for a known, available mocking library before searching for a real implementation. This is to allow for easier testing of code that uses this library.
 
 The expectation is that these mocking libraries will always be installed as development dependencies, and therefore if they are available, they are intended to be used.
+
+No PSR-14 mocking library is supported yet. Support for one from [psr-mock](https://github.com/psr-mock) is planned.
 
 ## Preferring an Implementation
 

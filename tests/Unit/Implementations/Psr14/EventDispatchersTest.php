@@ -102,7 +102,6 @@ dataset('installed implementations', [
 
 it('lists its candidates in priority order', function (): void {
     expect(array_keys(EventDispatchers::candidates()->all()))->toBe([
-        'psr-mock/event-dispatcher-implementation',
         'symfony/event-dispatcher',
         'league/event',
     ]);

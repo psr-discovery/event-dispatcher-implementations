@@ -56,11 +56,7 @@ final class EventDispatchers extends Implementation implements EventDispatchersC
 
         self::$candidates = CandidatesCollection::create();
 
-        self::$candidates->add(CandidateEntity::create(
-            package: 'psr-mock/event-dispatcher-implementation',
-            version: '^1.0',
-            builder: static fn (string $class = '\PsrMock\Psr14\EventDispatcher'): object => new $class(),
-        ));
+        // psr-mock/event-dispatcher-implementation is not published yet. Its candidate goes here, ahead of the others, when it is.
 
         self::$candidates->add(CandidateEntity::create(
             package: 'symfony/event-dispatcher',
