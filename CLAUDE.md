@@ -25,7 +25,7 @@ composer phpcs           # src and tests, dry run; composer phpcs:fix applies
 ```
 
 - Tests are in `tests/Unit/Implementations/Psr14/EventDispatchersTest.php`. The registry and `Discover` keep process-global static state and Pest runs in random order, so `beforeEach` resets both by reflection. Keep that when adding tests.
-- The implementations the registry can build are dev dependencies, so the suite runs the real builders. For each package in the `installed implementations` dataset, a test builds the candidate, prefers it, and expects `Discover::eventDispatcher()` to return the same class. That fails for a wrong class name, a wrong constructor call, and a version range that excludes the installed release. Not covered this way: `psr-mock/event-dispatcher-implementation`, which is not published; and the candidates that need configuration, which are never built.
+- The implementations the registry can build are dev dependencies, so the suite runs the real builders. For each package in the `installed implementations` dataset, a test builds the candidate, prefers it, and expects `Discover::eventDispatcher()` to return the same class. That fails for a wrong class name, a wrong constructor call, and a version range that excludes the installed release. Not covered this way: the candidates that need configuration, which are never built.
 - `composer.lock` is gitignored, so installs always resolve the newest versions the constraints allow.
 - `mise.toml` pins PHP 8.2, the version CI lints and analyses on. Run `mise trust` once in this checkout.
 - php-cs-fixer formats `src/` and `tests/`. Rector, PHPStan and Psalm only look at `src/`.
@@ -42,7 +42,7 @@ Two files hold everything: `src/Implementations/Psr14/EventDispatchers.php` (`fi
 
 Registry API (shown for `EventDispatchers`):
 
-- `candidates()` lazily builds the ordered `CandidatesCollection` of implementations that can be constructed with no configuration. Order is priority: the first installed match wins. Mock libraries come first on purpose.
+- `candidates()` lazily builds the ordered `CandidatesCollection` of implementations that can be constructed with no configuration. Order is priority: the first installed match wins. Mock libraries come first on purpose. None is offered yet: `psr-mock/event-dispatcher-implementation` is not published (its repository holds a licence and a README), so its candidate was removed in 1.4.0, and a comment at the top of `candidates()` marks where it goes when the package exists.
 - `allCandidates()` is `candidates()` plus implementations that are recognised but need configuration to construct (their builder is `static fn (): null => null`). Here it adds two such entries, `yiisoft/event-dispatcher` and `carlosas/simple-event-dispatcher`, which both need a listener provider. `Discover` keeps the collection object it is first given, so `add()`, `prefer()` and `set()` rebuild that object in place through `refreshExtendedCandidates()`.
 - `discover()`, `singleton()` and `discoveries()` delegate to `Discover::eventDispatcher()`, `Discover::eventDispatcher(singleton: true)` and `Discover::eventDispatchers()` in the core, unless `use()` supplied an instance. The registry keeps no singleton of its own, so `EventDispatchers::singleton()` and `Discover::eventDispatcher(singleton: true)` return the same object.
 - `add()`, `prefer()` and `set()` change the candidates collection and rebuild the `allCandidates()` list. They leave an instance set with `use()` in place.
