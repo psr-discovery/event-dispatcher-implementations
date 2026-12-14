@@ -153,5 +153,17 @@ final class EventDispatchers extends Implementation implements EventDispatchersC
             version: '^0.1.0 | ^0.2',
             builder: static fn (): null => null,
         ));
+
+        $extendedCandidates->add(CandidateEntity::create(
+            package: 'hyperf/event',
+            version: '^3.0',
+            builder: static fn (): null => null,
+        ));
+
+        $extendedCandidates->add(CandidateEntity::create(
+            package: 'typo3/cms-core',
+            version: '^11.0 | ^12.0 | ^13.0 | ^14.0',
+            builder: static fn (): null => null,
+        ));
     }
 }

@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use Composer\Semver\Constraint\ConstraintInterface;
-use Composer\Semver\VersionParser;
+use Composer\Semver\{Semver, VersionParser};
 use Psr\EventDispatcher\EventDispatcherInterface;
 use PsrDiscovery\Collections\CandidatesCollection;
 use PsrDiscovery\Discover;
@@ -112,8 +112,25 @@ it('appends the candidates that need configuration in allCandidates()', function
         ...array_keys(EventDispatchers::candidates()->all()),
         'yiisoft/event-dispatcher',
         'carlosas/simple-event-dispatcher',
+        'hyperf/event',
+        'typo3/cms-core',
     ]);
 });
+
+it('does not build a dispatcher that has to be given a listener provider', function (string $package): void {
+    expect(EventDispatchers::candidates()->has($package))->toBeFalse()
+        ->and(EventDispatchers::allCandidates()->has($package))->toBeTrue();
+})->with(['yiisoft/event-dispatcher', 'carlosas/simple-event-dispatcher', 'hyperf/event', 'typo3/cms-core']);
+
+it('starts the range of a package at the right release', function (string $package, string $without, string $with): void {
+    $version = EventDispatchers::allCandidates()->get($package)?->getVersion() ?? '';
+
+    expect(Semver::satisfies($with, $version))->toBeTrue()
+        ->and(Semver::satisfies($without, $version))->toBeFalse();
+})->with([
+    'hyperf/event at 3.0, the first release for PHP 8' => ['hyperf/event', '2.2.33', '3.0.0'],
+    'typo3/cms-core at 11, the oldest major that installs on PHP 8.2' => ['typo3/cms-core', '10.4.37', '11.5.41'],
+]);
 
 it('gives every candidate a version constraint Composer can parse', function (): void {
     $parser = new VersionParser();

@@ -33,6 +33,8 @@ The following `psr/event-dispatcher-implementation` implementations are discover
 The following implementations can be discovered, but require manual instantiation due to their configuration requirements:
 
 -   [carlosas/simple-event-dispatcher](https://github.com/carlosas/simple-event-dispatcher) ^0.1.0 | ^0.2
+-   [hyperf/event](https://github.com/hyperf/event) ^3.0
+-   [typo3/cms-core](https://github.com/TYPO3-CMS/core) ^11.0 | ^12.0 | ^13.0 | ^14.0
 -   [yiisoft/event-dispatcher](https://github.com/yiisoft/event-dispatcher) ^1.0
 
 If [a particular implementation](https://packagist.org/providers/psr/event-dispatcher-implementation) is missing that you'd like to see, please open a pull request adding support.

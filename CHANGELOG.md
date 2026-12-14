@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+-   `Discover::eventDispatchers()` lists [`hyperf/event`](https://github.com/hyperf/event) `^3.0` and [`typo3/cms-core`](https://github.com/TYPO3-CMS/core) `^11.0 | ^12.0 | ^13.0 | ^14.0`. Neither is instantiated: both dispatchers have to be given a listener provider, and neither can take a listener afterwards.
+
 ## [1.4.0] - 2026-12-12
 
 ### Removed
